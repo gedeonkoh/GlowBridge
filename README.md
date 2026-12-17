@@ -1,6 +1,7 @@
 # GlowBridge
 <img width="780" height="438" alt="image" src="https://github.com/user-attachments/assets/3003bc67-b718-4884-b1bf-0cff04f925ce" />
 
+
 GlowBridge sends Spotify audio from an Apple Silicon Mac to a HomePod over AirPlay 2, with track artwork and metadata. In the tested setup, Sound Glow stayed active while the iPhone was locked and when Spotify was closed. The Mac must remain awake and connected to the network.
 
 The direct iPhone Control Centre routing issue remains unresolved. The relay uses Spotify Connect and appears as a separate device in Spotify. Audio is converted to 44.1 kHz stereo 16-bit PCM. Volume syncing, latency and recovery after a HomePod restart need further testing.
