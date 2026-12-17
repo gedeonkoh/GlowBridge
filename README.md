@@ -60,4 +60,4 @@ Stop the relay and delete the cloned repository, the local Soloist files and its
 
 ## Other Notes
 
-README.md generated with help of AI.
+README.md generated with help of AI. Not yet tested on Homepod Mini 2 and the Spotify app, but would love to know if it works. :)
