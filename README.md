@@ -4,6 +4,8 @@ GlowBridge sends Spotify audio from an Apple Silicon Mac to a HomePod over AirPl
 
 The direct iPhone Control Centre routing issue remains unresolved. The relay uses Spotify Connect and appears as a separate device in Spotify. Audio is converted to 44.1 kHz stereo 16-bit PCM. Volume syncing, latency and recovery after a HomePod restart need further testing.
 
+<img width="555" height="360" alt="image" src="https://github.com/user-attachments/assets/260e505e-6ce9-46bc-a9d9-eee80f5861c7" />
+
 ## Requirements
 
 - Apple Silicon Mac with macOS, Xcode Command Line Tools and Python 3
