@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+umask 077
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+soloist=${GLOWBRIDGE_SOLOIST:?Set GLOWBRIDGE_SOLOIST to the official executable}
+state=${GLOWBRIDGE_SOLOIST_STATE:?Set GLOWBRIDGE_SOLOIST_STATE to the local key state directory}
+tap=${GLOWBRIDGE_TAP:?Set GLOWBRIDGE_TAP to the signed GlowTap executable}
+python=${GLOWBRIDGE_PYTHON:-"$HOME/GlowBridge/.venv/bin/python"}
+mkdir -p -- "$state"
+# A stalled status API must not block launch indefinitely.
+"$python" - "$soloist" "$state" <<'PY_STATUS'
+import subprocess
+import sys
+
+try:
+    status = subprocess.run(
+        [sys.argv[1], "ctl", "status", "--data-dir", sys.argv[2]],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3,
+    )
+except subprocess.TimeoutExpired:
+    sys.exit("Soloist status timed out. Stop the existing GlowBridge Mac session before restarting.")
+if status.returncode == 0:
+    sys.exit("A Soloist process is already using this state.")
+PY_STATUS
+"$soloist" --data-dir "$state" --cache-dir "$state/cache" --cache-size 100 \
+    --device-name "${GLOWBRIDGE_DEVICE_NAME:-GlowBridge}" --ws 127.0.0.1:0 &
+soloist_pid=$!
+relay_pid=
+cleanup() {
+    if [ -n "$relay_pid" ]; then
+        kill -TERM "$relay_pid" 2>/dev/null || true
+        wait "$relay_pid" 2>/dev/null || true
+    fi
+    kill -TERM "$soloist_pid" 2>/dev/null || true
+    remaining=20
+    while kill -0 "$soloist_pid" 2>/dev/null && [ "$remaining" -gt 0 ]; do
+        sleep 0.25
+        remaining=$((remaining - 1))
+    done
+    if kill -0 "$soloist_pid" 2>/dev/null; then
+        printf '%s\n' "Soloist did not exit after five seconds. Stopping this relay's child process." >&2
+        kill -KILL "$soloist_pid" 2>/dev/null || true
+    fi
+    wait "$soloist_pid" 2>/dev/null || true
+    rm -f -- "$state/glowbridge.supervisor"
+}
+printf '%s\n' "$$" > "$state/glowbridge.supervisor"
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+attempt=0
+until [ -s "$state/ws.port" ] && [ "$(cat "$state/soloist.pid" 2>/dev/null || true)" = "$soloist_pid" ]; do
+    if ! kill -0 "$soloist_pid" 2>/dev/null || [ "$attempt" -ge 120 ]; then
+        printf '%s\n' "Soloist did not start its local control endpoint." >&2
+        exit 1
+    fi
+    sleep 0.25
+    attempt=$((attempt + 1))
+done
+port=$(cat "$state/ws.port")
+printf '%s\n' "In Spotify, select the configured Spotify Connect receiver." >&2
+"$python" "$root/spotify_relay.py" --pid "$soloist_pid" --ws-port "$port" --tap "$tap" "$@" &
+relay_pid=$!
+wait "$relay_pid"

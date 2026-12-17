@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+program=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)/glowbridge.py
+python=${GLOWBRIDGE_PYTHON:-"$HOME/GlowBridge/.venv/bin/python"}
+exec "$python" "$program" "$@"

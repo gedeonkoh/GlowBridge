@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+destination=${1:?absolute build directory outside iCloud Drive}
+test ! -e "$destination/GlowBridge Capture.app"
+app="$destination/GlowBridge Capture.app"
+mkdir -p "$app/Contents/MacOS"
+cat > "$app/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.glowbridge.capture</string>
+<key>CFBundleName</key><string>GlowBridge Capture</string>
+<key>CFBundleExecutable</key><string>GlowTap</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>NSAudioCaptureUsageDescription</key>
+<string>GlowBridge uses audio from the chosen Spotify process to play it on your HomePod.</string>
+</dict></plist>
+PLIST
+xcrun clang -fobjc-arc -Wall -Wextra -Wno-unused-parameter \
+    -framework Foundation -framework CoreAudio -framework AVFoundation \
+    "$source_dir/GlowTap.m" -o "$app/Contents/MacOS/GlowTap"
+codesign --force --sign - "$app"
+codesign --verify --strict "$app"
+"$app/Contents/MacOS/GlowTap" --help

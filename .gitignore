@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.jsonl
+*.plist
+.env
+credentials/
+cache/
+soloist-state/
+*.app/
+*.zip
