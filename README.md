@@ -56,6 +56,6 @@ Run `./glowbridge --name "HomePod" --once` with `GLOWBRIDGE_PYTHON` pointing to 
 
 Stop the relay and delete the cloned repository, the local Soloist files and its state directory. Remove the audio recording permission in macOS Privacy & Security if desired.
 
-## Limits
+## Other Notes
 
-The Mac relay has been tested with one HomePod. Physical network-loss recovery, iPad playback, and closed-lid operation have not been verified. Closing the MacBook lid may put the Mac to sleep. The user is responsible for Spotify Soloist setup and its terms.
+README.md generated with help of AI.
